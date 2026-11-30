@@ -1,6 +1,6 @@
 import { ArrowRight, Clock3, PawPrint, Phone, X, Menu, Heart, Stethoscope, ShieldCheck, HeartHandshake, Syringe, Mail, MapPin } from "lucide-react";
 import type { Animal, Page, Species } from './types';
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
  
 const nav : {id: Page; label: string} [] = [
     {id: 'inicio', label: 'Início'},
@@ -16,8 +16,41 @@ function App() {
     const [, setModal] = useState<'agendamento' | 'interesse' | null>(null);
     const [Page, setPage] = useState<Page>('inicio');
     const [filter, setFilter] = useState<'Todos' | Species>('Todos');
-    const [animals] = useState<Animal[]>([]);
-    const [, setSelected] = useState<Animal | null>(null);
+    const [animals, setAnimals] = useState<Animal[]>([]);
+
+    useEffect(() => {
+        const apiUrl = import.meta.env.VITE_API_URL || 'https://dog.ceo/api/breeds/image/random/6';
+
+        async function carregarAnimais() {
+            try {
+                const resposta = await fetch(apiUrl);
+                if (!resposta.ok) {
+                    throw new Error(`Erro ao buscar animais: ${resposta.status}`);
+                }
+
+                const dados = await resposta.json() as { message?: string[]; status?: string };
+                if (!Array.isArray(dados.message)) return;
+
+                const nomes = ['Luna', 'Thor', 'Mel', 'Bob', 'Nina', 'Fred'];
+                setAnimals(dados.message.map((imagem, indice) => ({
+                    id: indice + 1,
+                    nome: nomes[indice],
+                    especie: 'Cachorro',
+                    idade: 'Idade a confirmar',
+                    porte: indice % 2 === 0 ? 'Medio' : 'Grande',
+                    descricao: 'Animal disponível para adoção ou orientação responsável.',
+                    emoji: '🐶',
+                    cor: '#e7ecdf',
+                    finalidade: indice < 4 ? 'adocao' : 'cruza',
+                    imagem
+                })));
+            } catch (erro) {
+                console.error(erro);
+            }
+        }
+
+        carregarAnimais();
+    }, []);
  
     function navigate(next: Page){
         setPage(next);
@@ -26,10 +59,6 @@ function App() {
         window.scroll({top: 0, behavior: 'smooth'});
     }
  
-    function openInterest(animal: Animal){
-        setSelected(animal);
-        setModal('interesse');
-    }
  
     const pageAnimals = animals.filter (
         (animal) =>
@@ -386,7 +415,8 @@ function App() {
                                         <div
                                             className={`animal-art photo-${animal.id}`}
                                             role="img"
-                                            aria-label={`Foto ilustrativa de ${animal.especie.toLowerCase()}`}
+                                            aria-label={`Foto de ${animal.nome}`}
+                                            style={animal.imagem ? { backgroundImage: `url("${animal.imagem}")` } : undefined}
                                         >
                                             <small>{animal.especie}</small>
                                         </div>
@@ -398,7 +428,7 @@ function App() {
                                             <p className="animal-meta">
                                                 {animal.idade} <span>●</span> Porte {animal.porte.toLowerCase()}</p>
                                             <button
-                                                onClick={() => openInterest(animal)}
+                                                onClick={() => {}}
                                             >
                                                 {Page === 'adocao' ? 'Quero conhecer' : 'Tenho interesse'}
                                                 <ArrowRight size={17}/>

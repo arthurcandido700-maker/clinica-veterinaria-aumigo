@@ -11,4 +11,5 @@ export interface Animal {
     emoji: string;
     cor: string;
     finalidade: 'adocao' | 'cruza';
+    imagem?: string;
 }
